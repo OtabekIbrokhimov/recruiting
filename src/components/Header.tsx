@@ -6,6 +6,7 @@ import {
   useReducedMotion,
 } from "motion/react";
 import { useEffect, useState } from "react";
+import { BrandLogo } from "./BrandLogo";
 import { Magnetic } from "./motion/Magnetic";
 
 const links = [
@@ -49,18 +50,22 @@ export function Header() {
         <a
           href="#top"
           className="group flex items-center gap-3"
-          aria-label="Prime Recruiting Solution home"
+          aria-label="Prime Dispatch & Recruiting home"
         >
           <motion.span
-            className="flex h-9 w-9 items-center justify-center border border-accent/50 bg-accent/10 font-display text-sm font-bold tracking-wide text-accent"
-            whileHover={reduce ? undefined : { scale: 1.05 }}
-            whileTap={reduce ? undefined : { scale: 0.96 }}
-            aria-hidden
+            className="inline-flex"
+            whileHover={reduce ? undefined : { scale: 1.04 }}
+            whileTap={reduce ? undefined : { scale: 0.97 }}
           >
-            PR
+            <BrandLogo size="nav" />
           </motion.span>
-          <span className="hidden font-display text-[0.95rem] font-semibold tracking-wide text-text sm:block">
-            Prime Recruiting Solution
+          <span className="hidden min-w-0 flex-col leading-tight sm:flex">
+            <span className="font-display text-[0.95rem] font-semibold tracking-wide text-text">
+              Prime
+            </span>
+            <span className="text-[0.65rem] font-semibold tracking-[0.12em] text-text-muted uppercase">
+              Dispatch &amp; Recruiting
+            </span>
           </span>
         </a>
 

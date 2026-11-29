@@ -139,7 +139,7 @@ export function DriverForm() {
             Application received
           </p>
           <p className="mx-auto mt-3 max-w-md text-text-muted">
-            Thank you. A recruiter from Prime Recruiting Solution will follow up
+            Thank you. A recruiter from Prime Dispatch &amp; Recruiting will follow up
             using the phone number you provided.
           </p>
           <Magnetic

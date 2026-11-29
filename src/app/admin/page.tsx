@@ -178,7 +178,7 @@ export default function AdminPage() {
           Admin
         </p>
         <h1 className="mt-3 font-display text-3xl font-bold tracking-tight">
-          Prime Recruiting
+          Prime Dispatch &amp; Recruiting
         </h1>
         <p className="mt-2 text-sm text-text-muted">
           Sign in to review driver leads and contact messages.

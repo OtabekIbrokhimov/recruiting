@@ -19,17 +19,16 @@ export function About() {
           </Reveal>
           <Reveal delay={0.14}>
             <p className="mt-5 text-base leading-relaxed text-text-muted sm:text-lg">
-              Prime Recruiting Solution is a recruiting service built for the
-              trucking and logistics world. We place drivers with companies that
-              need dependable talent — and we treat both sides with the same
+              Prime Dispatch &amp; Recruiting is built for the trucking and
+              logistics world. We place drivers with companies that need
+              dependable talent — and we treat both sides with the same
               standard: clarity, speed, and respect for the work.
             </p>
           </Reveal>
           <Reveal delay={0.2}>
             <p className="mt-4 text-base leading-relaxed text-text-muted sm:text-lg">
-              Until our official mark arrives, the{" "}
-              <span className="text-text">PR</span> monogram stands in for the
-              brand. The promise does not wait on the logo.
+              Driving opportunities. Delivering results. — for fleets that need
+              coverage and drivers ready for the next lane.
             </p>
           </Reveal>
         </div>

@@ -7,6 +7,7 @@ import {
   useTransform,
 } from "motion/react";
 import { useRef } from "react";
+import { BrandLogo } from "./BrandLogo";
 import { Magnetic } from "./motion/Magnetic";
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -63,16 +64,29 @@ export function Hero() {
         className="relative z-10 mx-auto w-full max-w-6xl px-5 pb-16 pt-28 sm:px-8 sm:pb-24 sm:pt-32"
         style={{ y: contentY, opacity: contentOpacity }}
       >
-        <motion.p
-          className="font-display text-sm font-semibold tracking-[0.22em] text-accent uppercase sm:text-[0.95rem]"
+        <motion.div
+          className="flex items-center gap-4 sm:gap-5"
           initial={reduce ? false : { opacity: 0, y: 18, filter: "blur(6px)" }}
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           transition={{ duration: 0.8, delay: 0.1, ease }}
         >
-          Prime Recruiting Solution
-        </motion.p>
+          <BrandLogo size="hero" />
+          <div className="min-w-0">
+            <p className="font-display text-2xl font-bold tracking-tight text-text sm:text-3xl md:text-4xl">
+              Prime
+            </p>
+            <p className="mt-1 text-xs font-semibold tracking-[0.14em] text-text-muted uppercase sm:text-sm">
+              <span className="text-[#3BA4FF]">Dispatch</span>
+              <span className="text-text"> &amp; </span>
+              <span className="text-[#F07A2A]">Recruiting</span>
+            </p>
+            <p className="mt-2 hidden text-[0.7rem] tracking-[0.16em] text-text-dim uppercase sm:block">
+              Driving opportunities. Delivering results.
+            </p>
+          </div>
+        </motion.div>
         <motion.h1
-          className="mt-4 max-w-3xl font-display text-[2.55rem] leading-[1.05] font-bold tracking-tight text-text sm:text-6xl md:text-[4.25rem]"
+          className="mt-6 max-w-3xl font-display text-[2.55rem] leading-[1.05] font-bold tracking-tight text-text sm:mt-8 sm:text-6xl md:text-[4.25rem]"
           initial={reduce ? false : { opacity: 0, y: 32 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.95, delay: 0.22, ease }}

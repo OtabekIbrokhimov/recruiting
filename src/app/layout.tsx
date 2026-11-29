@@ -15,9 +15,9 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
-  title: "Prime Recruiting Solution | Drivers for Truck & Logistics Fleets",
+  title: "Prime Dispatch & Recruiting | Drivers for Truck & Logistics Fleets",
   description:
-    "Prime Recruiting Solution places qualified CDL drivers with truck and logistics companies. Hire drivers or apply as a driver.",
+    "Prime Dispatch & Recruiting places qualified CDL drivers with truck and logistics companies. Hire drivers or apply as a driver.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

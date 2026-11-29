@@ -1,6 +1,6 @@
-# Prime Recruiting Solution
+# Prime Dispatch & Recruiting
 
-Premium dark marketing site for a recruiting service that places drivers with truck and logistics companies — plus a password-protected admin inbox.
+Premium dark marketing site for dispatch and recruiting — plus a password-protected admin inbox.
 
 ## Stack
 
@@ -42,4 +42,4 @@ If `ADMIN_PASSWORD` is unset, admin login is disabled (no fallback credential).
 
 ## Placeholders
 
-Contact email, phone, and location on the Contact section are clearly marked for later swap. Brand uses a **PR** monogram until a real logo is provided.
+Contact email, phone, and location on the Contact section are clearly marked for later swap. Brand logo lives at `public/images/logo.jpg`.

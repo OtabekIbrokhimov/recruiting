@@ -34,7 +34,7 @@ export function Companies() {
         </Reveal>
         <Reveal delay={0.14}>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-text-muted sm:text-lg">
-            Prime Recruiting Solution supplies qualified drivers to truck and
+            Prime Dispatch &amp; Recruiting supplies qualified drivers to truck and
             logistics companies that need people who show up ready for the road.
           </p>
         </Reveal>

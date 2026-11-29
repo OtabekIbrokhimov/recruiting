@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Admin | Prime Recruiting Solution",
+  title: "Admin | Prime Dispatch & Recruiting",
   robots: { index: false, follow: false },
 };
 
