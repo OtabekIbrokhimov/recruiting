@@ -3,34 +3,36 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 export const ADMIN_COOKIE = "prs_admin";
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
-/** Production secret from bind-app-secrets; local fallback for this VM only. */
-export function adminPassword(): string {
+/** Requires ADMIN_PASSWORD from the environment. No shipped fallback credential. */
+export function adminPassword(): string | null {
   const fromEnv = process.env.ADMIN_PASSWORD?.trim();
-  if (fromEnv) return fromEnv;
-  return "local-dev-admin";
+  return fromEnv ? fromEnv : null;
 }
 
-export function isUsingLocalAdminFallback(): boolean {
-  return !process.env.ADMIN_PASSWORD?.trim();
+export function isAdminConfigured(): boolean {
+  return adminPassword() !== null;
 }
 
-function sign(payload: string): string {
-  return createHmac("sha256", adminPassword()).update(payload).digest("base64url");
+function sign(payload: string, secret: string): string {
+  return createHmac("sha256", secret).update(payload).digest("base64url");
 }
 
-export function createAdminSessionToken(): string {
+export function createAdminSessionToken(): string | null {
+  const secret = adminPassword();
+  if (!secret) return null;
   const exp = Date.now() + SESSION_TTL_MS;
   const payload = Buffer.from(JSON.stringify({ exp }), "utf8").toString(
     "base64url",
   );
-  return `${payload}.${sign(payload)}`;
+  return `${payload}.${sign(payload, secret)}`;
 }
 
 export function verifyAdminSessionToken(token: string | undefined): boolean {
-  if (!token) return false;
+  const secret = adminPassword();
+  if (!secret || !token) return false;
   const [payload, sig] = token.split(".");
   if (!payload || !sig) return false;
-  const expected = sign(payload);
+  const expected = sign(payload, secret);
   try {
     const a = Buffer.from(sig);
     const b = Buffer.from(expected);
@@ -52,7 +54,6 @@ export function passwordsMatch(input: string, expected: string): boolean {
   const a = Buffer.from(input);
   const b = Buffer.from(expected);
   if (a.length !== b.length) {
-    // Still run a compare to reduce timing noise on length mismatch.
     timingSafeEqual(Buffer.alloc(b.length), b);
     return false;
   }
@@ -84,6 +85,7 @@ export function clearSessionCookieHeader(): string {
 }
 
 export function isAdminRequest(request: Request): boolean {
+  if (!isAdminConfigured()) return false;
   const token = readCookie(request.headers.get("cookie"), ADMIN_COOKIE);
   return verifyAdminSessionToken(token);
 }

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import {
   adminPassword,
   createAdminSessionToken,
+  isAdminConfigured,
   passwordsMatch,
   sessionCookieHeader,
 } from "@/lib/admin-auth";
@@ -15,6 +16,13 @@ export async function POST(request: Request) {
     return NextResponse.json(
       { error: "Too many attempts. Try again later." },
       { status: 429 },
+    );
+  }
+
+  if (!isAdminConfigured()) {
+    return NextResponse.json(
+      { error: "Admin login is not configured." },
+      { status: 503 },
     );
   }
 
@@ -40,11 +48,19 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
   }
 
-  if (!passwordsMatch(password, adminPassword())) {
+  const expected = adminPassword();
+  if (!expected || !passwordsMatch(password, expected)) {
     return NextResponse.json({ error: "Invalid password." }, { status: 401 });
   }
 
   const token = createAdminSessionToken();
+  if (!token) {
+    return NextResponse.json(
+      { error: "Admin login is not configured." },
+      { status: 503 },
+    );
+  }
+
   return NextResponse.json(
     { ok: true },
     {

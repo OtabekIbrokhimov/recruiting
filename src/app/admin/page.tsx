@@ -204,10 +204,9 @@ export default function AdminPage() {
           ) : null}
           {localHint ? (
             <p className="text-xs text-text-dim">
-              Local preview uses sample password{" "}
-              <code className="text-accent">local-dev-admin</code> until you set{" "}
-              <code className="text-accent">ADMIN_PASSWORD</code> in Cursor
-              Secrets.
+              Local preview needs{" "}
+              <code className="text-accent">ADMIN_PASSWORD</code> in the process
+              environment. Production uses the Cursor Secret of the same name.
             </p>
           ) : null}
           <button
