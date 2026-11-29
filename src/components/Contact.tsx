@@ -1,5 +1,6 @@
 "use client";
 
+import { ContactForm } from "./ContactForm";
 import { Reveal, RevealItem, RevealStagger } from "./motion/Reveal";
 
 const details = [
@@ -34,7 +35,7 @@ export function Contact() {
         </Reveal>
         <Reveal delay={0.14}>
           <p className="mt-4 max-w-xl text-base leading-relaxed text-text-muted sm:text-lg">
-            Fleet managers: tell us what you need. Drivers: use the application
+            Fleet managers: send a message below. Drivers: use the application
             form above — or contact us directly.
           </p>
         </Reveal>
@@ -61,14 +62,18 @@ export function Contact() {
           ))}
         </RevealStagger>
 
+        <Reveal delay={0.1}>
+          <ContactForm />
+        </Reveal>
+
         <Reveal delay={0.12} className="mt-10">
           <p className="text-sm text-text-muted">
-            Prefer the form?{" "}
+            Applying as a driver?{" "}
             <a
               href="#drivers"
               className="text-accent transition-colors hover:text-accent-hover"
             >
-              Apply as a driver
+              Use the driver form
             </a>
             .
           </p>

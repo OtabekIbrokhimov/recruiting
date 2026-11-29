@@ -1,5 +1,12 @@
 import { NextResponse } from "next/server";
 import { appendLead } from "@/lib/leads";
+import {
+  allowRequest,
+  clientIp,
+  MAX_BODY_BYTES,
+} from "@/lib/rate-limit";
+
+export const runtime = "nodejs";
 
 type LeadBody = {
   fullName?: unknown;
@@ -9,8 +16,17 @@ type LeadBody = {
   region?: unknown;
 };
 
-function asTrimmedString(value: unknown): string {
-  return typeof value === "string" ? value.trim() : "";
+const LIMITS = {
+  fullName: 120,
+  phone: 40,
+  email: 254,
+  cdlExperience: 500,
+  region: 200,
+} as const;
+
+function asTrimmedString(value: unknown, max: number): string {
+  if (typeof value !== "string") return "";
+  return value.trim().slice(0, max);
 }
 
 function isValidPhone(phone: string): boolean {
@@ -22,19 +38,50 @@ function isValidEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
-export async function POST(request: Request) {
-  let body: LeadBody;
+async function readJsonBody(request: Request): Promise<LeadBody | null> {
+  const lengthHeader = request.headers.get("content-length");
+  if (lengthHeader) {
+    const length = Number(lengthHeader);
+    if (Number.isFinite(length) && length > MAX_BODY_BYTES) {
+      return null;
+    }
+  }
+  const buf = await request.arrayBuffer();
+  if (buf.byteLength > MAX_BODY_BYTES) return null;
   try {
-    body = (await request.json()) as LeadBody;
+    return JSON.parse(new TextDecoder().decode(buf)) as LeadBody;
+  } catch {
+    throw new Error("invalid_json");
+  }
+}
+
+export async function POST(request: Request) {
+  const ip = clientIp(request);
+  if (!allowRequest(`leads:${ip}`)) {
+    return NextResponse.json(
+      { error: "Too many requests. Please try again later." },
+      { status: 429 },
+    );
+  }
+
+  let body: LeadBody | null;
+  try {
+    body = await readJsonBody(request);
   } catch {
     return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
   }
+  if (body === null) {
+    return NextResponse.json({ error: "Request body too large." }, { status: 413 });
+  }
 
-  const fullName = asTrimmedString(body.fullName);
-  const phone = asTrimmedString(body.phone);
-  const email = asTrimmedString(body.email);
-  const cdlExperience = asTrimmedString(body.cdlExperience);
-  const region = asTrimmedString(body.region);
+  const fullName = asTrimmedString(body.fullName, LIMITS.fullName);
+  const phone = asTrimmedString(body.phone, LIMITS.phone);
+  const email = asTrimmedString(body.email, LIMITS.email);
+  const cdlExperience = asTrimmedString(
+    body.cdlExperience,
+    LIMITS.cdlExperience,
+  );
+  const region = asTrimmedString(body.region, LIMITS.region);
 
   const errors: Record<string, string> = {};
 
