@@ -8,6 +8,8 @@ import {
 import {
   type FormEvent,
   type HTMLAttributes,
+  useEffect,
+  useRef,
   useState,
 } from "react";
 import { Magnetic } from "./motion/Magnetic";
@@ -73,6 +75,16 @@ export function DriverForm() {
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
   const [shakeKey, setShakeKey] = useState(0);
+  const stepRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const root = stepRef.current;
+    if (!root) return;
+    const focusable = root.querySelector<HTMLElement>(
+      "input, button, [href], textarea, select",
+    );
+    focusable?.focus();
+  }, [step, done]);
 
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
     setValues((prev) => ({ ...prev, [key]: value }));
@@ -237,7 +249,8 @@ export function DriverForm() {
               animate={{ opacity: 1, x: 0 }}
               exit={reduce ? undefined : { opacity: 0, x: -14 }}
               transition={{ duration: 0.32, ease }}
-              className="space-y-5"
+              className="min-h-[9.5rem] space-y-5"
+              ref={stepRef}
             >
               {step === 0 ? (
                 <Field
@@ -313,7 +326,16 @@ export function DriverForm() {
             ) : null}
           </AnimatePresence>
 
-          <div className="flex flex-wrap gap-3">
+          <p className="text-xs leading-relaxed text-text-dim">
+            By submitting, you agree we may contact you about driving
+            opportunities. See{" "}
+            <a href="/privacy" className="text-accent hover:text-accent-hover">
+              Privacy
+            </a>
+            .
+          </p>
+
+          <div className="flex min-h-[3.25rem] flex-wrap items-start gap-3">
             {step > 0 ? (
               <Magnetic
                 type="button"

@@ -53,7 +53,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid password." }, { status: 401 });
   }
 
-  const token = createAdminSessionToken();
+  const token = await createAdminSessionToken();
   if (!token) {
     return NextResponse.json(
       { error: "Admin login is not configured." },

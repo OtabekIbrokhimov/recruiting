@@ -99,7 +99,7 @@ export function Hero() {
               <span className="text-text"> &amp; </span>
               <span className="text-[#F07A2A]">Recruiting</span>
             </p>
-            <p className="mt-2 hidden text-[0.7rem] tracking-[0.16em] text-text-dim uppercase sm:block">
+            <p className="mt-2 hidden text-[0.7rem] tracking-[0.16em] text-text/80 uppercase sm:block drop-shadow-[0_1px_8px_rgba(8,8,9,0.9)]">
               Driving opportunities. Delivering results.
             </p>
           </div>

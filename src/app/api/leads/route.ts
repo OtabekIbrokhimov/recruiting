@@ -4,7 +4,9 @@ import {
   allowRequest,
   clientIp,
   MAX_BODY_BYTES,
+  MAX_PUBLIC_POSTS_PER_WINDOW,
 } from "@/lib/rate-limit";
+import { canAcceptLead } from "@/lib/submission-caps";
 
 export const runtime = "nodejs";
 
@@ -57,10 +59,16 @@ async function readJsonBody(request: Request): Promise<LeadBody | null> {
 
 export async function POST(request: Request) {
   const ip = clientIp(request);
-  if (!allowRequest(`leads:${ip}`)) {
+  if (!allowRequest(`leads:${ip}`, MAX_PUBLIC_POSTS_PER_WINDOW)) {
     return NextResponse.json(
       { error: "Too many requests. Please try again later." },
       { status: 429 },
+    );
+  }
+  if (!(await canAcceptLead())) {
+    return NextResponse.json(
+      { error: "Applications are temporarily closed. Please try again tomorrow." },
+      { status: 503 },
     );
   }
 

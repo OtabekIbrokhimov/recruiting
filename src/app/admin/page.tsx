@@ -93,12 +93,19 @@ export default function AdminPage() {
   }, []);
 
   useEffect(() => {
-    void refresh();
     setLocalHint(
-      typeof window !== "undefined" &&
-        (window.location.hostname === "127.0.0.1" ||
-          window.location.hostname === "localhost"),
+      window.location.hostname === "127.0.0.1" ||
+        window.location.hostname === "localhost",
     );
+    // Only probe APIs when a session cookie is present — avoids 401 noise.
+    const hasSession = document.cookie
+      .split(";")
+      .some((c) => c.trim().startsWith("prs_admin="));
+    if (hasSession) {
+      void refresh();
+    } else {
+      setAuthed(false);
+    }
   }, [refresh]);
 
   async function onLogin(e: FormEvent) {

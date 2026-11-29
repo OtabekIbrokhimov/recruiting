@@ -16,8 +16,20 @@ const links = [
   { href: "#contact", label: "Contact" },
 ];
 
+function scrollToHash(href: string) {
+  const id = href.replace("#", "");
+  const el = document.getElementById(id);
+  if (el) {
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+    history.replaceState(null, "", href);
+  }
+}
+
 export function Header() {
-  const reduce = useReducedMotion();
+  const reduceMotion = useReducedMotion();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const reduce = !mounted || Boolean(reduceMotion);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -35,6 +47,13 @@ export function Header() {
     };
   }, [open]);
 
+  function onNavClick(href: string) {
+    document.body.style.overflow = "";
+    setOpen(false);
+    // Unlock scroll, then move — fixes mobile menu hash scroll.
+    requestAnimationFrame(() => scrollToHash(href));
+  }
+
   return (
     <motion.header
       className={`fixed inset-x-0 top-0 z-50 transition-[background,border-color,backdrop-filter] duration-300 ${
@@ -42,7 +61,7 @@ export function Header() {
           ? "border-b border-border/80 bg-bg/80 backdrop-blur-md"
           : "border-b border-transparent bg-transparent"
       }`}
-      initial={reduce ? false : { y: -24, opacity: 0 }}
+      initial={false}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
     >
@@ -51,14 +70,14 @@ export function Header() {
           href="#top"
           className="group flex items-center gap-3"
           aria-label="Prime Dispatch & Recruiting home"
+          onClick={(e) => {
+            e.preventDefault();
+            onNavClick("#top");
+          }}
         >
           <motion.span
             className="inline-flex origin-left"
-            animate={
-              scrolled && !reduce
-                ? { scale: 0.92 }
-                : { scale: 1 }
-            }
+            animate={scrolled && !reduce ? { scale: 0.92 } : { scale: 1 }}
             transition={{ type: "spring", stiffness: 320, damping: 28 }}
             whileHover={reduce ? undefined : { scale: scrolled ? 0.96 : 1.04 }}
             whileTap={reduce ? undefined : { scale: 0.97 }}
@@ -83,16 +102,23 @@ export function Header() {
           </motion.span>
         </a>
 
-        <nav className="hidden items-center gap-8 md:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-6 lg:gap-8 md:flex" aria-label="Primary">
           {links.map((link) => (
             <a
               key={link.href}
               href={link.href}
               className="nav-link text-sm text-text-muted transition-colors hover:text-text"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavClick(link.href);
+              }}
             >
               {link.label}
             </a>
           ))}
+          <Magnetic href="#companies" className="btn-ghost !px-3 !py-2 text-sm" strength={0.28}>
+            Hire drivers
+          </Magnetic>
           <Magnetic href="#drivers" className="btn-primary !px-4 !py-2 text-sm" strength={0.3}>
             Apply
           </Magnetic>
@@ -100,7 +126,7 @@ export function Header() {
 
         <button
           type="button"
-          className="inline-flex h-10 w-10 items-center justify-center border border-border text-text md:hidden"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center border border-border text-text md:hidden"
           aria-expanded={open}
           aria-controls="mobile-nav"
           aria-label={open ? "Close menu" : "Open menu"}
@@ -143,7 +169,10 @@ export function Header() {
                   key={link.href}
                   href={link.href}
                   className="py-3 text-base text-text-muted"
-                  onClick={() => setOpen(false)}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavClick(link.href);
+                  }}
                   initial={reduce ? false : { opacity: 0, x: -12 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.04 * i + 0.05, duration: 0.35 }}
@@ -152,9 +181,22 @@ export function Header() {
                 </motion.a>
               ))}
               <a
+                href="#companies"
+                className="btn-ghost mt-2 text-center"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavClick("#companies");
+                }}
+              >
+                Hire drivers
+              </a>
+              <a
                 href="#drivers"
                 className="btn-primary mt-2 text-center"
-                onClick={() => setOpen(false)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavClick("#drivers");
+                }}
               >
                 Apply as a driver
               </a>

@@ -1,22 +1,7 @@
 "use client";
 
 import { ContactForm } from "./ContactForm";
-import { Reveal, RevealItem, RevealStagger } from "./motion/Reveal";
-
-const details = [
-  {
-    label: "Email",
-    value: "hello@primerecruiting.example",
-  },
-  {
-    label: "Phone",
-    value: "+1 (555) 010-2000",
-  },
-  {
-    label: "Location",
-    value: "City, State — USA",
-  },
-];
+import { Reveal } from "./motion/Reveal";
 
 export function Contact() {
   return (
@@ -36,31 +21,9 @@ export function Contact() {
         <Reveal delay={0.14}>
           <p className="mt-4 max-w-xl text-base leading-relaxed text-text-muted sm:text-lg">
             Fleet managers: send a message below. Drivers: use the application
-            form above — or contact us directly.
+            form above. We reply from the recruiting desk — no account required.
           </p>
         </Reveal>
-
-        <RevealStagger
-          className="mt-12 grid gap-8 border-t border-border pt-10 sm:grid-cols-3"
-          stagger={0.1}
-          delay={0.08}
-        >
-          {details.map((item) => (
-            <RevealItem key={item.label}>
-              <p className="text-xs tracking-[0.16em] text-text-dim uppercase">
-                {item.label}
-              </p>
-              <p className="mt-2 text-text">
-                <span className="border-b border-dashed border-accent/50">
-                  {item.value}
-                </span>
-                <span className="mt-1 block text-xs text-text-dim">
-                  Placeholder — swap when ready
-                </span>
-              </p>
-            </RevealItem>
-          ))}
-        </RevealStagger>
 
         <Reveal delay={0.1}>
           <ContactForm />
@@ -75,7 +38,13 @@ export function Contact() {
             >
               Use the driver form
             </a>
-            .
+            .{" "}
+            <a
+              href="/privacy"
+              className="text-text-dim underline-offset-2 hover:text-accent hover:underline"
+            >
+              Privacy
+            </a>
           </p>
         </Reveal>
       </div>

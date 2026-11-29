@@ -6,7 +6,7 @@ import {
   useScroll,
   useTransform,
 } from "motion/react";
-import { useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 
 const gear = [
   { id: "van", label: "Dry van", icon: VanIcon },
@@ -16,22 +16,37 @@ const gear = [
 ];
 
 export function EquipmentStrip() {
-  const reduce = useReducedMotion();
+  const reduceMotion = useReducedMotion();
+  const [mounted, setMounted] = useState(false);
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+    const mq = window.matchMedia("(min-width: 768px)");
+    const apply = () => setWide(mq.matches);
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, []);
+  const reduce = !mounted || Boolean(reduceMotion);
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start end", "end start"],
   });
-  const x = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [40, -40]);
+  const x = useTransform(
+    scrollYProgress,
+    [0, 1],
+    reduce || !wide ? [0, 0] : [24, -24],
+  );
 
   return (
     <section
       ref={ref}
-      className="relative border-y border-border bg-bg-elevated/60 py-10"
+      className="relative overflow-x-hidden border-y border-border bg-bg-elevated/60 py-10"
       aria-label="Equipment we recruit for"
     >
       <motion.div
-        className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-8 px-5 sm:px-8"
+        className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-8 gap-y-5 px-5 sm:justify-between sm:px-8"
         style={{ x }}
       >
         {gear.map((item, i) => (

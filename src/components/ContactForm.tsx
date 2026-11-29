@@ -113,6 +113,8 @@ export function ContactForm() {
           >
             <Field
               label="Name"
+              name="name"
+              autoComplete="name"
               error={errors.name}
               value={values.name}
               onChange={(v) => setValues((s) => ({ ...s, name: v }))}
@@ -120,7 +122,9 @@ export function ContactForm() {
             />
             <Field
               label="Email"
+              name="email"
               type="email"
+              autoComplete="email"
               error={errors.email}
               value={values.email}
               onChange={(v) => setValues((s) => ({ ...s, email: v }))}
@@ -128,13 +132,17 @@ export function ContactForm() {
             />
             <Field
               label="Phone"
+              name="phone"
               type="tel"
+              autoComplete="tel"
               error={errors.phone}
               value={values.phone}
               onChange={(v) => setValues((s) => ({ ...s, phone: v }))}
             />
             <Field
               label="Company"
+              name="company"
+              autoComplete="organization"
               error={errors.company}
               value={values.company}
               onChange={(v) => setValues((s) => ({ ...s, company: v }))}
@@ -144,6 +152,7 @@ export function ContactForm() {
                 Message
               </span>
               <textarea
+                name="message"
                 rows={5}
                 value={values.body}
                 onChange={(e) =>
@@ -151,6 +160,7 @@ export function ContactForm() {
                 }
                 className="mt-2 w-full resize-y border border-border bg-transparent px-0 py-3 text-text outline-none focus:border-accent"
                 required
+                autoComplete="off"
               />
               {errors.body ? (
                 <span className="mt-1 block text-xs text-red-300">
@@ -163,6 +173,14 @@ export function ContactForm() {
                 {errors.form}
               </p>
             ) : null}
+            <p className="sm:col-span-2 text-xs leading-relaxed text-text-dim">
+              By sending, you agree we may reply about staffing or recruiting.
+              See{" "}
+              <a href="/privacy" className="text-accent hover:text-accent-hover">
+                Privacy
+              </a>
+              .
+            </p>
             <div className="sm:col-span-2">
               <Magnetic>
                 <button
@@ -188,6 +206,8 @@ function Field({
   error,
   type = "text",
   required,
+  name,
+  autoComplete,
 }: {
   label: string;
   value: string;
@@ -195,6 +215,8 @@ function Field({
   error?: string;
   type?: string;
   required?: boolean;
+  name: string;
+  autoComplete?: string;
 }) {
   return (
     <label className="block">
@@ -203,10 +225,12 @@ function Field({
         {required ? "" : " (optional)"}
       </span>
       <input
+        name={name}
         type={type}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         required={required}
+        autoComplete={autoComplete}
         className="mt-2 w-full border-b border-border bg-transparent px-0 py-3 text-text outline-none focus:border-accent"
       />
       {error ? (

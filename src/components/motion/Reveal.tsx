@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion, type Variants } from "motion/react";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 type RevealProps = {
   children: ReactNode;
@@ -10,6 +10,8 @@ type RevealProps = {
   y?: number;
   once?: boolean;
   as?: "div" | "li" | "p" | "h2" | "h3" | "span";
+  /** Use when the element sits at the page bottom and must still reveal */
+  edge?: "default" | "footer";
 };
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -21,8 +23,13 @@ export function Reveal({
   y = 28,
   once = true,
   as = "div",
+  edge = "default",
 }: RevealProps) {
-  const reduce = useReducedMotion();
+  const reduceMotion = useReducedMotion();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  // Keep SSR + first client paint identical (avoids hydration #418).
+  const reduce = !mounted || Boolean(reduceMotion);
   const Component = motion[as];
 
   const variants: Variants = reduce
@@ -39,12 +46,17 @@ export function Reveal({
         },
       };
 
+  const viewport =
+    edge === "footer"
+      ? { once, amount: 0.05 as const, margin: "0px 0px 0px 0px" }
+      : { once, amount: 0.25 as const, margin: "0px 0px -8% 0px" };
+
   return (
     <Component
       className={className}
       initial="hidden"
       whileInView="visible"
-      viewport={{ once, amount: 0.25, margin: "0px 0px -8% 0px" }}
+      viewport={viewport}
       variants={variants}
     >
       {children}
@@ -63,7 +75,10 @@ export function RevealStagger({
   stagger?: number;
   delay?: number;
 }) {
-  const reduce = useReducedMotion();
+  const reduceMotion = useReducedMotion();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const reduce = !mounted || Boolean(reduceMotion);
 
   return (
     <motion.div
@@ -94,7 +109,10 @@ export function RevealItem({
   className?: string;
   y?: number;
 }) {
-  const reduce = useReducedMotion();
+  const reduceMotion = useReducedMotion();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const reduce = !mounted || Boolean(reduceMotion);
 
   return (
     <motion.div

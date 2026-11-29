@@ -53,35 +53,44 @@ export function Companies() {
             className="relative overflow-hidden border border-border bg-bg-elevated"
             onMouseEnter={() => setCovered(true)}
             onMouseLeave={() => setCovered(false)}
-            onFocus={() => setCovered(true)}
-            onBlur={() => setCovered(false)}
-            tabIndex={0}
-            role="img"
-            aria-label={
-              covered
-                ? "Lane covered — driver assigned"
-                : "Empty seat — open lane needing a driver"
-            }
           >
             <div className="flex items-center justify-between border-b border-border px-5 py-3 sm:px-6">
               <p className="font-display text-xs font-semibold tracking-[0.16em] text-text-dim uppercase">
-                Desk morph
+                Coverage
               </p>
               <p className="text-xs text-text-muted">
-                Hover — empty seat → covered lane
+                Tap or hover to see the flip
               </p>
             </div>
-            <div className="grid min-h-[160px] place-items-center px-6 py-10 sm:min-h-[180px]">
+            <button
+              type="button"
+              className="grid min-h-[180px] w-full place-items-center px-6 py-10 text-left sm:min-h-[200px]"
+              onClick={() => setCovered((v) => !v)}
+              aria-pressed={covered}
+            >
               <AnimatePresence mode="wait">
                 {!covered ? (
                   <motion.div
                     key="empty"
-                    className="text-center"
+                    className="w-full max-w-md text-center"
                     initial={reduce ? false : { opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={reduce ? undefined : { opacity: 0, y: -10 }}
                     transition={{ duration: 0.35 }}
                   >
+                    <svg
+                      className="mx-auto mb-4 text-text-dim"
+                      width="72"
+                      height="36"
+                      viewBox="0 0 72 36"
+                      fill="none"
+                      aria-hidden
+                    >
+                      <rect x="4" y="10" width="40" height="14" rx="2" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 3" />
+                      <path d="M48 14h10l6 6v6H48V14z" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 3" />
+                      <circle cx="16" cy="28" r="3" stroke="currentColor" strokeWidth="1.5" />
+                      <circle cx="56" cy="28" r="3" stroke="currentColor" strokeWidth="1.5" />
+                    </svg>
                     <p className="font-display text-2xl font-semibold text-text-muted sm:text-3xl">
                       Empty seat
                     </p>
@@ -92,12 +101,25 @@ export function Companies() {
                 ) : (
                   <motion.div
                     key="covered"
-                    className="text-center"
+                    className="w-full max-w-md text-center"
                     initial={reduce ? false : { opacity: 0, y: 12, scale: 0.98 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={reduce ? undefined : { opacity: 0 }}
                     transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
                   >
+                    <svg
+                      className="mx-auto mb-4 text-accent"
+                      width="72"
+                      height="36"
+                      viewBox="0 0 72 36"
+                      fill="none"
+                      aria-hidden
+                    >
+                      <rect x="4" y="10" width="40" height="14" rx="2" stroke="currentColor" strokeWidth="1.5" />
+                      <path d="M48 14h10l6 6v6H48V14z" stroke="currentColor" strokeWidth="1.5" />
+                      <circle cx="16" cy="28" r="3" fill="currentColor" />
+                      <circle cx="56" cy="28" r="3" fill="currentColor" />
+                    </svg>
                     <p className="font-display text-2xl font-semibold text-accent sm:text-3xl">
                       Lane covered
                     </p>
@@ -115,7 +137,7 @@ export function Companies() {
                   </motion.div>
                 )}
               </AnimatePresence>
-            </div>
+            </button>
           </div>
         </Reveal>
 

@@ -5,7 +5,7 @@ import { listLeads, updateLeadStatus, type DriverLead } from "@/lib/leads";
 export const runtime = "nodejs";
 
 export async function GET(request: Request) {
-  if (!isAdminRequest(request)) {
+  if (!(await isAdminRequest(request))) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
   const leads = await listLeads();
@@ -16,7 +16,7 @@ export async function GET(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  if (!isAdminRequest(request)) {
+  if (!(await isAdminRequest(request))) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
 

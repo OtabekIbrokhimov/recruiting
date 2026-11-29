@@ -67,7 +67,8 @@ export function RouteMap() {
         </Reveal>
         <Reveal delay={0.14}>
           <p className="mt-4 max-w-xl text-base leading-relaxed text-text-muted sm:text-lg">
-            Hover a region — we recruit for the corridors fleets actually run.
+            Tap or select a region — we recruit for the corridors fleets actually
+            run.
           </p>
         </Reveal>
 

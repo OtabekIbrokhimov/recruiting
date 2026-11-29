@@ -1,6 +1,21 @@
 "use client";
 
-import { Reveal } from "./motion/Reveal";
+import { Reveal, RevealItem, RevealStagger } from "./motion/Reveal";
+
+const signals = [
+  {
+    title: "Road-first recruiting",
+    body: "We hire for real lanes — OTR, regional, and local — not generic job-board noise.",
+  },
+  {
+    title: "Clear introductions",
+    body: "Fleets get screened drivers. Drivers get a human follow-up, not an automated dead end.",
+  },
+  {
+    title: "Standards that travel",
+    body: "Reliability, honesty on experience, and respect for both sides of the desk.",
+  },
+];
 
 export function About() {
   return (
@@ -32,6 +47,23 @@ export function About() {
             </p>
           </Reveal>
         </div>
+
+        <RevealStagger
+          className="mt-14 grid gap-8 border-t border-border pt-12 md:grid-cols-3"
+          stagger={0.1}
+          delay={0.05}
+        >
+          {signals.map((item) => (
+            <RevealItem key={item.title}>
+              <h3 className="font-display text-lg font-semibold text-text">
+                {item.title}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-text-muted">
+                {item.body}
+              </p>
+            </RevealItem>
+          ))}
+        </RevealStagger>
       </div>
     </section>
   );

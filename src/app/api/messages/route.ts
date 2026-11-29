@@ -4,7 +4,9 @@ import {
   allowRequest,
   clientIp,
   MAX_BODY_BYTES,
+  MAX_PUBLIC_POSTS_PER_WINDOW,
 } from "@/lib/rate-limit";
+import { canAcceptMessage } from "@/lib/submission-caps";
 
 export const runtime = "nodejs";
 
@@ -58,10 +60,16 @@ async function readJsonBody(request: Request): Promise<MessageBody | null> {
 
 export async function POST(request: Request) {
   const ip = clientIp(request);
-  if (!allowRequest(`messages:${ip}`)) {
+  if (!allowRequest(`messages:${ip}`, MAX_PUBLIC_POSTS_PER_WINDOW)) {
     return NextResponse.json(
       { error: "Too many requests. Please try again later." },
       { status: 429 },
+    );
+  }
+  if (!(await canAcceptMessage())) {
+    return NextResponse.json(
+      { error: "Messages are temporarily closed. Please try again tomorrow." },
+      { status: 503 },
     );
   }
 

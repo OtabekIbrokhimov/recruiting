@@ -1,9 +1,16 @@
 import { NextResponse } from "next/server";
-import { clearSessionCookieHeader } from "@/lib/admin-auth";
+import {
+  clearSessionCookieHeader,
+  readCookie,
+  revokeAdminSessionToken,
+  ADMIN_COOKIE,
+} from "@/lib/admin-auth";
 
 export const runtime = "nodejs";
 
-export async function POST() {
+export async function POST(request: Request) {
+  const token = readCookie(request.headers.get("cookie"), ADMIN_COOKIE);
+  await revokeAdminSessionToken(token);
   return NextResponse.json(
     { ok: true },
     {

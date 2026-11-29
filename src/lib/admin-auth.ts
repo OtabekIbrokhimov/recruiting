@@ -1,4 +1,5 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { sql } from "./db";
 
 export const ADMIN_COOKIE = "prs_admin";
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -17,17 +18,27 @@ function sign(payload: string, secret: string): string {
   return createHmac("sha256", secret).update(payload).digest("base64url");
 }
 
-export function createAdminSessionToken(): string | null {
+type SessionClaims = { exp: number; jti: string };
+
+export async function createAdminSessionToken(): Promise<string | null> {
   const secret = adminPassword();
   if (!secret) return null;
   const exp = Date.now() + SESSION_TTL_MS;
-  const payload = Buffer.from(JSON.stringify({ exp }), "utf8").toString(
+  const jti = randomBytes(16).toString("hex");
+  const payload = Buffer.from(JSON.stringify({ exp, jti } satisfies SessionClaims), "utf8").toString(
     "base64url",
+  );
+  await sql(
+    `insert into admin_sessions (jti, expires_at) values ($1, to_timestamp($2 / 1000.0))
+     on conflict (jti) do nothing`,
+    [jti, exp],
   );
   return `${payload}.${sign(payload, secret)}`;
 }
 
-export function verifyAdminSessionToken(token: string | undefined): boolean {
+export async function verifyAdminSessionToken(
+  token: string | undefined,
+): Promise<boolean> {
   const secret = adminPassword();
   if (!secret || !token) return false;
   const [payload, sig] = token.split(".");
@@ -40,13 +51,44 @@ export function verifyAdminSessionToken(token: string | undefined): boolean {
   } catch {
     return false;
   }
+  let claims: SessionClaims;
   try {
-    const raw = JSON.parse(
+    claims = JSON.parse(
       Buffer.from(payload, "base64url").toString("utf8"),
-    ) as { exp?: unknown };
-    return typeof raw.exp === "number" && raw.exp > Date.now();
+    ) as SessionClaims;
+    if (typeof claims.exp !== "number" || claims.exp <= Date.now()) return false;
+    if (typeof claims.jti !== "string" || claims.jti.length < 8) return false;
   } catch {
     return false;
+  }
+
+  const rows = await sql<{ jti: string; revoked_at: string | null }>(
+    `select jti, revoked_at from admin_sessions where jti = $1 and expires_at > now()`,
+    [claims.jti],
+  );
+  const row = rows[0];
+  if (!row || row.revoked_at) return false;
+  return true;
+}
+
+export async function revokeAdminSessionToken(
+  token: string | undefined,
+): Promise<void> {
+  if (!token) return;
+  const [payload] = token.split(".");
+  if (!payload) return;
+  try {
+    const claims = JSON.parse(
+      Buffer.from(payload, "base64url").toString("utf8"),
+    ) as SessionClaims;
+    if (typeof claims.jti === "string") {
+      await sql(
+        `update admin_sessions set revoked_at = now() where jti = $1 and revoked_at is null`,
+        [claims.jti],
+      );
+    }
+  } catch {
+    /* ignore malformed */
   }
 }
 
@@ -84,7 +126,7 @@ export function clearSessionCookieHeader(): string {
   return `${ADMIN_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure ? "; Secure" : ""}`;
 }
 
-export function isAdminRequest(request: Request): boolean {
+export async function isAdminRequest(request: Request): Promise<boolean> {
   if (!isAdminConfigured()) return false;
   const token = readCookie(request.headers.get("cookie"), ADMIN_COOKIE);
   return verifyAdminSessionToken(token);

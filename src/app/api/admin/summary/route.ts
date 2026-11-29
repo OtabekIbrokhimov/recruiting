@@ -6,7 +6,7 @@ import { countNewMessages } from "@/lib/messages";
 export const runtime = "nodejs";
 
 export async function GET(request: Request) {
-  if (!isAdminRequest(request)) {
+  if (!(await isAdminRequest(request))) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
   const [leadsNew, messagesNew] = await Promise.all([
