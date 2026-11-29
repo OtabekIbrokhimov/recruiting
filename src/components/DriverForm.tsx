@@ -32,28 +32,42 @@ const initial: FormState = {
   region: "",
 };
 
+const steps = [
+  { id: 0, label: "CDL" },
+  { id: 1, label: "Region" },
+  { id: 2, label: "Contact" },
+] as const;
+
 const ease = [0.22, 1, 0.36, 1] as const;
 
-function validate(values: FormState): FieldErrors {
+function validateStep(step: number, values: FormState): FieldErrors {
   const errors: FieldErrors = {};
-  if (values.fullName.trim().length < 2) {
-    errors.fullName = "Please enter your full name.";
+  if (step === 0) {
+    if (values.cdlExperience.trim().length < 2) {
+      errors.cdlExperience = "Tell us your CDL type or experience.";
+    }
   }
-  const digits = values.phone.replace(/\D/g, "");
-  if (digits.length < 10 || digits.length > 15) {
-    errors.phone = "Enter a valid phone number (at least 10 digits).";
-  }
-  if (values.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
-    errors.email = "Enter a valid email address.";
-  }
-  if (values.cdlExperience.trim().length < 2) {
-    errors.cdlExperience = "Tell us your CDL type or experience.";
+  if (step === 2) {
+    if (values.fullName.trim().length < 2) {
+      errors.fullName = "Please enter your full name.";
+    }
+    const digits = values.phone.replace(/\D/g, "");
+    if (digits.length < 10 || digits.length > 15) {
+      errors.phone = "Enter a valid phone number (at least 10 digits).";
+    }
+    if (
+      values.email.trim() &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())
+    ) {
+      errors.email = "Enter a valid email address.";
+    }
   }
   return errors;
 }
 
 export function DriverForm() {
   const reduce = useReducedMotion();
+  const [step, setStep] = useState(0);
   const [values, setValues] = useState<FormState>(initial);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
@@ -64,9 +78,23 @@ export function DriverForm() {
     setValues((prev) => ({ ...prev, [key]: value }));
   }
 
+  function goNext() {
+    const nextErrors = validateStep(step, values);
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) {
+      setShakeKey((k) => k + 1);
+      return;
+    }
+    setStep((s) => Math.min(s + 1, 2));
+  }
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    const nextErrors = validate(values);
+    if (step < 2) {
+      goNext();
+      return;
+    }
+    const nextErrors = validateStep(2, values);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
       setShakeKey((k) => k + 1);
@@ -98,6 +126,7 @@ export function DriverForm() {
       }
       setDone(true);
       setValues(initial);
+      setStep(0);
     } catch {
       setErrors({ form: "Network error. Please try again." });
       setShakeKey((k) => k + 1);
@@ -120,27 +149,27 @@ export function DriverForm() {
         >
           <motion.div
             className="mx-auto mb-5 flex h-12 w-12 items-center justify-center border border-accent/50 text-accent"
-            initial={reduce ? false : { scale: 0.6, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
+            initial={reduce ? false : { scale: 0.6, opacity: 0, rotate: -12 }}
+            animate={{ scale: 1, opacity: 1, rotate: 0 }}
             transition={{ type: "spring", stiffness: 320, damping: 18, delay: 0.05 }}
             aria-hidden
           >
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
               <path
-                d="M5 12.5l4.5 4.5L19 7.5"
+                d="M4 14h10l3-4h3v8H4v-4z"
                 stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+                strokeWidth="1.6"
               />
+              <circle cx="8" cy="18" r="1.4" fill="currentColor" />
+              <circle cx="17" cy="18" r="1.4" fill="currentColor" />
             </svg>
           </motion.div>
           <p className="font-display text-2xl font-semibold text-text">
-            Application received
+            Checked in
           </p>
           <p className="mx-auto mt-3 max-w-md text-text-muted">
-            Thank you. A recruiter from Prime Dispatch &amp; Recruiting will follow up
-            using the phone number you provided.
+            Application received. A recruiter from Prime Dispatch &amp; Recruiting
+            will follow up on the phone you provided.
           </p>
           <Magnetic
             type="button"
@@ -155,68 +184,120 @@ export function DriverForm() {
         <motion.form
           key={`form-${shakeKey}`}
           onSubmit={onSubmit}
-          className="space-y-5"
+          className="space-y-6"
           noValidate
           initial={false}
           animate={
-            reduce || shakeKey === 0
-              ? { x: 0 }
-              : { x: [0, -6, 6, -4, 4, 0] }
+            reduce || shakeKey === 0 ? { x: 0 } : { x: [0, -6, 6, -4, 4, 0] }
           }
           transition={{ duration: 0.4 }}
         >
-          <div className="grid gap-5 sm:grid-cols-2">
-            <Field
-              id="fullName"
-              label="Full name"
-              required
-              value={values.fullName}
-              error={errors.fullName}
-              onChange={(v) => update("fullName", v)}
-              autoComplete="name"
-            />
-            <Field
-              id="phone"
-              label="Phone"
-              required
-              value={values.phone}
-              error={errors.phone}
-              onChange={(v) => update("phone", v)}
-              autoComplete="tel"
-              inputMode="tel"
-            />
+          <div className="flex items-center gap-2" aria-label="Application steps">
+            {steps.map((s, i) => {
+              const active = i === step;
+              const complete = i < step;
+              return (
+                <div key={s.id} className="flex flex-1 items-center gap-2">
+                  <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                    <div className="flex items-center gap-2">
+                      <motion.span
+                        className={`flex h-7 w-7 shrink-0 items-center justify-center font-display text-xs font-bold ${
+                          active || complete
+                            ? "bg-accent text-bg"
+                            : "border border-border text-text-dim"
+                        }`}
+                        layout
+                      >
+                        {complete ? "✓" : i + 1}
+                      </motion.span>
+                      <span
+                        className={`truncate text-xs tracking-[0.12em] uppercase ${
+                          active ? "text-text" : "text-text-dim"
+                        }`}
+                      >
+                        {s.label}
+                      </span>
+                    </div>
+                    <motion.div
+                      className="h-0.5 origin-left bg-accent"
+                      initial={false}
+                      animate={{ scaleX: complete || active ? 1 : 0.15, opacity: complete || active ? 1 : 0.35 }}
+                      transition={{ duration: 0.35, ease }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
           </div>
 
-          <Field
-            id="email"
-            label="Email"
-            value={values.email}
-            error={errors.email}
-            onChange={(v) => update("email", v)}
-            autoComplete="email"
-            inputMode="email"
-            hint="Optional"
-          />
-
-          <Field
-            id="cdlExperience"
-            label="CDL / experience"
-            required
-            value={values.cdlExperience}
-            error={errors.cdlExperience}
-            onChange={(v) => update("cdlExperience", v)}
-            placeholder="e.g. CDL-A, 3 years OTR"
-          />
-
-          <Field
-            id="region"
-            label="Preferred region / lanes"
-            value={values.region}
-            error={errors.region}
-            onChange={(v) => update("region", v)}
-            placeholder="e.g. Midwest, dedicated local"
-            hint="Optional"
-          />
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={step}
+              initial={reduce ? false : { opacity: 0, x: 18 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={reduce ? undefined : { opacity: 0, x: -14 }}
+              transition={{ duration: 0.32, ease }}
+              className="space-y-5"
+            >
+              {step === 0 ? (
+                <Field
+                  id="cdlExperience"
+                  label="CDL / experience"
+                  required
+                  value={values.cdlExperience}
+                  error={errors.cdlExperience}
+                  onChange={(v) => update("cdlExperience", v)}
+                  placeholder="e.g. CDL-A, 3 years OTR"
+                />
+              ) : null}
+              {step === 1 ? (
+                <Field
+                  id="region"
+                  label="Preferred region / lanes"
+                  value={values.region}
+                  error={errors.region}
+                  onChange={(v) => update("region", v)}
+                  placeholder="e.g. Midwest, dedicated local"
+                  hint="Optional — skip if open"
+                />
+              ) : null}
+              {step === 2 ? (
+                <>
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <Field
+                      id="fullName"
+                      label="Full name"
+                      required
+                      value={values.fullName}
+                      error={errors.fullName}
+                      onChange={(v) => update("fullName", v)}
+                      autoComplete="name"
+                    />
+                    <Field
+                      id="phone"
+                      label="Phone"
+                      required
+                      value={values.phone}
+                      error={errors.phone}
+                      onChange={(v) => update("phone", v)}
+                      autoComplete="tel"
+                      inputMode="tel"
+                    />
+                  </div>
+                  <Field
+                    id="email"
+                    label="Email"
+                    value={values.email}
+                    error={errors.email}
+                    onChange={(v) => update("email", v)}
+                    autoComplete="email"
+                    inputMode="email"
+                    hint="Optional"
+                  />
+                </>
+              ) : null}
+            </motion.div>
+          </AnimatePresence>
 
           <AnimatePresence>
             {errors.form ? (
@@ -232,24 +313,44 @@ export function DriverForm() {
             ) : null}
           </AnimatePresence>
 
-          <Magnetic
-            type="submit"
-            className="btn-primary w-full sm:w-auto"
-            disabled={submitting}
-            strength={0.24}
-          >
-            <span className="relative inline-flex items-center gap-2">
-              {submitting ? (
-                <motion.span
-                  className="inline-block h-3.5 w-3.5 rounded-full border-2 border-bg/30 border-t-bg"
-                  animate={{ rotate: 360 }}
-                  transition={{ repeat: Infinity, duration: 0.7, ease: "linear" }}
-                  aria-hidden
-                />
-              ) : null}
-              {submitting ? "Sending…" : "Submit application"}
-            </span>
-          </Magnetic>
+          <div className="flex flex-wrap gap-3">
+            {step > 0 ? (
+              <Magnetic
+                type="button"
+                className="btn-ghost"
+                onClick={() => setStep((s) => Math.max(0, s - 1))}
+                strength={0.2}
+              >
+                Back
+              </Magnetic>
+            ) : null}
+            <Magnetic
+              type="submit"
+              className="btn-primary"
+              disabled={submitting}
+              strength={0.24}
+            >
+              <span className="relative inline-flex items-center gap-2">
+                {submitting ? (
+                  <motion.span
+                    className="inline-block h-3.5 w-3.5 rounded-full border-2 border-bg/30 border-t-bg"
+                    animate={{ rotate: 360 }}
+                    transition={{
+                      repeat: Infinity,
+                      duration: 0.7,
+                      ease: "linear",
+                    }}
+                    aria-hidden
+                  />
+                ) : null}
+                {submitting
+                  ? "Sending…"
+                  : step < 2
+                    ? "Continue"
+                    : "Submit application"}
+              </span>
+            </Magnetic>
+          </div>
         </motion.form>
       )}
     </AnimatePresence>
@@ -284,11 +385,7 @@ function Field({
 
   return (
     <motion.div
-      animate={
-        error && !reduce
-          ? { x: [0, -4, 4, -2, 2, 0] }
-          : { x: 0 }
-      }
+      animate={error && !reduce ? { x: [0, -4, 4, -2, 2, 0] } : { x: 0 }}
       transition={{ duration: 0.35 }}
     >
       <div className="mb-2 flex items-baseline justify-between gap-3">

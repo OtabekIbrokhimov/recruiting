@@ -1,5 +1,11 @@
 "use client";
 
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+} from "motion/react";
+import { useState } from "react";
 import { Magnetic } from "./motion/Magnetic";
 import { Reveal, RevealItem, RevealStagger } from "./motion/Reveal";
 
@@ -19,6 +25,9 @@ const points = [
 ];
 
 export function Companies() {
+  const reduce = useReducedMotion();
+  const [covered, setCovered] = useState(false);
+
   return (
     <section id="companies" className="relative scroll-mt-24 py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
@@ -37,6 +46,77 @@ export function Companies() {
             Prime Dispatch &amp; Recruiting supplies qualified drivers to truck and
             logistics companies that need people who show up ready for the road.
           </p>
+        </Reveal>
+
+        <Reveal delay={0.12} className="mt-12">
+          <div
+            className="relative overflow-hidden border border-border bg-bg-elevated"
+            onMouseEnter={() => setCovered(true)}
+            onMouseLeave={() => setCovered(false)}
+            onFocus={() => setCovered(true)}
+            onBlur={() => setCovered(false)}
+            tabIndex={0}
+            role="img"
+            aria-label={
+              covered
+                ? "Lane covered — driver assigned"
+                : "Empty seat — open lane needing a driver"
+            }
+          >
+            <div className="flex items-center justify-between border-b border-border px-5 py-3 sm:px-6">
+              <p className="font-display text-xs font-semibold tracking-[0.16em] text-text-dim uppercase">
+                Desk morph
+              </p>
+              <p className="text-xs text-text-muted">
+                Hover — empty seat → covered lane
+              </p>
+            </div>
+            <div className="grid min-h-[160px] place-items-center px-6 py-10 sm:min-h-[180px]">
+              <AnimatePresence mode="wait">
+                {!covered ? (
+                  <motion.div
+                    key="empty"
+                    className="text-center"
+                    initial={reduce ? false : { opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={reduce ? undefined : { opacity: 0, y: -10 }}
+                    transition={{ duration: 0.35 }}
+                  >
+                    <p className="font-display text-2xl font-semibold text-text-muted sm:text-3xl">
+                      Empty seat
+                    </p>
+                    <p className="mt-2 text-sm text-text-dim">
+                      Open lane. Clock ticking on coverage.
+                    </p>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="covered"
+                    className="text-center"
+                    initial={reduce ? false : { opacity: 0, y: 12, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={reduce ? undefined : { opacity: 0 }}
+                    transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <p className="font-display text-2xl font-semibold text-accent sm:text-3xl">
+                      Lane covered
+                    </p>
+                    <p className="mt-2 text-sm text-text-muted">
+                      Driver matched. Freight moves.
+                    </p>
+                    {!reduce ? (
+                      <motion.div
+                        className="mx-auto mt-5 h-px w-40 bg-gradient-to-r from-transparent via-accent to-transparent"
+                        initial={{ scaleX: 0 }}
+                        animate={{ scaleX: 1 }}
+                        transition={{ duration: 0.6 }}
+                      />
+                    ) : null}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
         </Reveal>
 
         <RevealStagger

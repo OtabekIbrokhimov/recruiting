@@ -302,8 +302,13 @@ export default function AdminPage() {
                   <p className="font-display text-lg font-semibold">
                     {lead.fullName}
                   </p>
-                  <p className="mt-1 text-xs text-text-dim">
-                    {formatWhen(lead.createdAt)} · {lead.status}
+                  <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-text-dim">
+                    <span>{formatWhen(lead.createdAt)}</span>
+                    <span
+                      className={`status-chip ${lead.status === "new" ? "status-chip--new" : ""}`}
+                    >
+                      {lead.status}
+                    </span>
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -376,9 +381,14 @@ export default function AdminPage() {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-display text-lg font-semibold">{msg.name}</p>
-                  <p className="mt-1 text-xs text-text-dim">
-                    {formatWhen(msg.createdAt)} · {msg.status}
-                    {msg.company ? ` · ${msg.company}` : ""}
+                  <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-text-dim">
+                    <span>{formatWhen(msg.createdAt)}</span>
+                    <span
+                      className={`status-chip ${msg.status === "new" ? "status-chip--new" : ""}`}
+                    >
+                      {msg.status}
+                    </span>
+                    {msg.company ? <span>· {msg.company}</span> : null}
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">

@@ -8,6 +8,7 @@ import {
 } from "motion/react";
 import { useRef } from "react";
 import { BrandLogo } from "./BrandLogo";
+import { HighwayCinema } from "./HighwayCinema";
 import { Magnetic } from "./motion/Magnetic";
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -35,6 +36,11 @@ export function Hero() {
     [0, 0.55],
     reduce ? [1, 1] : [1, 0.15],
   );
+  const logoRotate = useTransform(
+    scrollYProgress,
+    [0, 0.4],
+    reduce ? [0, 0] : [0, -6],
+  );
 
   return (
     <section
@@ -58,6 +64,7 @@ export function Hero() {
           animate={{ opacity: 1 }}
           transition={{ duration: 1.6, ease }}
         />
+        <HighwayCinema />
       </div>
 
       <motion.div
@@ -69,12 +76,24 @@ export function Hero() {
           initial={reduce ? false : { opacity: 0, y: 18, filter: "blur(6px)" }}
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           transition={{ duration: 0.8, delay: 0.1, ease }}
+          style={{ rotate: logoRotate }}
         >
-          <BrandLogo size="hero" />
+          <motion.div
+            initial={reduce ? false : { scale: 0.88, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ type: "spring", stiffness: 260, damping: 20, delay: 0.05 }}
+          >
+            <BrandLogo size="hero" />
+          </motion.div>
           <div className="min-w-0">
-            <p className="font-display text-2xl font-bold tracking-tight text-text sm:text-3xl md:text-4xl">
+            <motion.p
+              className="font-display text-2xl font-bold tracking-tight text-text sm:text-3xl md:text-4xl"
+              initial={reduce ? false : { clipPath: "inset(0 100% 0 0)" }}
+              animate={{ clipPath: "inset(0 0% 0 0)" }}
+              transition={{ duration: 0.9, delay: 0.2, ease }}
+            >
               Prime
-            </p>
+            </motion.p>
             <p className="mt-1 text-xs font-semibold tracking-[0.14em] text-text-muted uppercase sm:text-sm">
               <span className="text-[#3BA4FF]">Dispatch</span>
               <span className="text-text"> &amp; </span>
@@ -89,7 +108,7 @@ export function Hero() {
           className="mt-6 max-w-3xl font-display text-[2.55rem] leading-[1.05] font-bold tracking-tight text-text sm:mt-8 sm:text-6xl md:text-[4.25rem]"
           initial={reduce ? false : { opacity: 0, y: 32 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.95, delay: 0.22, ease }}
+          transition={{ duration: 0.95, delay: 0.28, ease }}
         >
           Drivers placed where fleets need them.
         </motion.h1>
@@ -97,7 +116,7 @@ export function Hero() {
           className="mt-5 max-w-xl text-base leading-relaxed text-text-muted sm:text-lg"
           initial={reduce ? false : { opacity: 0, y: 22 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.85, delay: 0.38, ease }}
+          transition={{ duration: 0.85, delay: 0.42, ease }}
         >
           We connect truck and logistics companies with qualified CDL talent —
           quietly, carefully, and with standards that travel.
@@ -106,12 +125,12 @@ export function Hero() {
           className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center"
           initial={reduce ? false : { opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.52, ease }}
+          transition={{ duration: 0.8, delay: 0.55, ease }}
         >
-          <Magnetic href="#companies" className="btn-primary" strength={0.28}>
+          <Magnetic href="#companies" className="btn-primary" strength={0.32}>
             Hire drivers
           </Magnetic>
-          <Magnetic href="#drivers" className="btn-ghost" strength={0.28}>
+          <Magnetic href="#drivers" className="btn-ghost" strength={0.32}>
             Apply as a driver
           </Magnetic>
         </motion.div>

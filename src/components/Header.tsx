@@ -11,8 +11,8 @@ import { Magnetic } from "./motion/Magnetic";
 
 const links = [
   { href: "#companies", label: "For companies" },
+  { href: "#lanes", label: "Lanes" },
   { href: "#drivers", label: "For drivers" },
-  { href: "#about", label: "About" },
   { href: "#contact", label: "Contact" },
 ];
 
@@ -53,20 +53,34 @@ export function Header() {
           aria-label="Prime Dispatch & Recruiting home"
         >
           <motion.span
-            className="inline-flex"
-            whileHover={reduce ? undefined : { scale: 1.04 }}
+            className="inline-flex origin-left"
+            animate={
+              scrolled && !reduce
+                ? { scale: 0.92 }
+                : { scale: 1 }
+            }
+            transition={{ type: "spring", stiffness: 320, damping: 28 }}
+            whileHover={reduce ? undefined : { scale: scrolled ? 0.96 : 1.04 }}
             whileTap={reduce ? undefined : { scale: 0.97 }}
           >
             <BrandLogo size="nav" />
           </motion.span>
-          <span className="hidden min-w-0 flex-col leading-tight sm:flex">
+          <motion.span
+            className="hidden min-w-0 flex-col leading-tight sm:flex"
+            animate={
+              scrolled && !reduce
+                ? { opacity: 0.92, x: -2 }
+                : { opacity: 1, x: 0 }
+            }
+            transition={{ duration: 0.35 }}
+          >
             <span className="font-display text-[0.95rem] font-semibold tracking-wide text-text">
               Prime
             </span>
             <span className="text-[0.65rem] font-semibold tracking-[0.12em] text-text-muted uppercase">
               Dispatch &amp; Recruiting
             </span>
-          </span>
+          </motion.span>
         </a>
 
         <nav className="hidden items-center gap-8 md:flex" aria-label="Primary">
